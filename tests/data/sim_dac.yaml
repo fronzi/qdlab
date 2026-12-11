@@ -1,0 +1,31 @@
+# pyvisa-sim definition of a one-channel DAC that speaks the same SCPI subset
+# as qdlab.simulator.SimDAC. Used to test PyVisaTransport through the real
+# PyVISA stack without hardware.
+spec: "1.1"
+devices:
+  SIMDAC:
+    eom:
+      ASRL INSTR:
+        q: "\n"
+        r: "\n"
+    error: ERROR
+    dialogues:
+      - q: "*IDN?"
+        r: "QDLAB,SIM-DAC,VISA0001,1.0"
+      - q: "SYST:ERR?"
+        r: '0,"No error"'
+    properties:
+      volt1:
+        default: 0.0
+        getter:
+          q: "SOUR1:VOLT?"
+          r: "{:.9E}"
+        setter:
+          q: "SOUR1:VOLT {:f}"
+        specs:
+          min: -10
+          max: 10
+          type: float
+resources:
+  ASRL1::INSTR:
+    device: SIMDAC
