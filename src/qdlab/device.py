@@ -23,6 +23,7 @@ analysis code can be tested against data whose ground truth is known exactly.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import cast
 
 import numpy as np
 
@@ -76,7 +77,7 @@ class CoulombBlockadeDot:
         n_hi = int(np.floor((v_max - self.v0) / self.peak_spacing))
         return self.v0 + self.peak_spacing * np.arange(n_lo, n_hi + 1)
 
-    def conductance(self, v_gate: float | np.ndarray) -> np.ndarray:
+    def conductance(self, v_gate: float | np.ndarray) -> np.ndarray | np.float64:
         """Noise-free linear-response conductance G(V_g), S."""
         vg = np.asarray(v_gate, dtype=float)
         kt = K_B_EV * self.temperature
@@ -86,7 +87,8 @@ class CoulombBlockadeDot:
         x = self.lever_arm * (vg[..., None] - centres) / (self.width_factor * kt)
         # cosh^-2(x) = 4 e^{-2|x|} / (1 + e^{-2|x|})^2, stable for large |x|.
         e = np.exp(-2.0 * np.abs(x))
-        return self.g_max * np.sum(4.0 * e / (1.0 + e) ** 2, axis=-1)
+        result = self.g_max * np.sum(4.0 * e / (1.0 + e) ** 2, axis=-1)
+        return cast("np.ndarray | np.float64", result)
 
     def current(self, v_gate: float, v_bias: float, nplc: float = 1.0) -> float:
         """Measured current I = G V_sd plus Gaussian noise, A.
